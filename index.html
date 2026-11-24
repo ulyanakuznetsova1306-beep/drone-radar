@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Беспилотный радар</title>
+<meta name="description" content="Еженедельная разведка новинок беспилотных систем в Китае, на Ближнем Востоке и в мире — и есть ли они уже в России.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=5">
+</head>
+<body>
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="#overview" aria-label="Беспилотный радар — на главную">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2" opacity=".35"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="currentColor" stroke-width="2" opacity=".6"/><path d="M16 16 L27 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="16" r="2.6" fill="currentColor"/><circle cx="22" cy="21" r="2.2" fill="var(--opp)"/></svg>
+      <span class="brand-t">Беспилотный радар</span>
+    </a>
+    <nav class="tabs" aria-label="Разделы">
+      <a href="#overview" data-view="overview">Обзор</a>
+      <a href="#gap" data-view="gap">Возможности <span class="badge" id="nav-gap"></span></a>
+      <a href="#wild" data-view="wild">Безумные идеи <span class="badge" id="nav-wild"></span></a>
+      <a href="#ru" data-view="ru">Пришло в РФ <span class="badge" id="nav-ru"></span></a>
+      <a href="#all" data-view="all">Все находки <span class="badge" id="nav-all"></span></a>
+    </nav>
+    <div class="appbar-meta" id="stamp"></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="view" data-view="overview" id="overview">
+    <div class="hero">
+      <div class="hero-text">
+        <div class="eyebrow" id="week-label">Еженедельная разведка</div>
+        <h1><span class="big" id="hero-num">—</span> <span id="hero-title">новинок, которых в России пока нет</span></h1>
+        <p class="lede" id="lede">Загружаем свежую сводку…</p>
+        <div class="kpis" id="kpis"></div>
+      </div>
+      <figure class="radar-card">
+        <div class="radar" id="radar"></div>
+        <figcaption class="radar-legend">
+          <span><i class="dot opp"></i>В РФ нет</span>
+          <span><i class="dot ana"></i>Есть аналог</span>
+          <span><i class="dot yes"></i>Уже в РФ</span>
+          <span><i class="dot unk"></i>Неясно</span>
+          <span class="muted">Ближе к центру — важнее. Нажмите на точку.</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="grid3">
+      <article class="panel">
+        <header class="panel-h"><h2>Главные возможности</h2><a class="more" href="#gap">Все →</a></header>
+        <p class="panel-sub">Новинки, аналогов которых в РФ не нашлось</p>
+        <div class="rows" id="ov-gap"></div>
+      </article>
+      <article class="panel spotlight">
+        <header class="panel-h"><h2>Безумная идея недели</h2><a class="more" href="#wild">Все →</a></header>
+        <div id="ov-wild"></div>
+      </article>
+      <article class="panel">
+        <header class="panel-h"><h2>Есть ли в России</h2></header>
+        <p class="panel-sub">Все зарубежные новинки недели</p>
+        <div class="donut-wrap" id="ov-donut"></div>
+      </article>
+    </div>
+
+    <div class="grid2">
+      <article class="panel">
+        <header class="panel-h"><h2>По сегментам</h2></header>
+        <p class="panel-sub">Зарубежные новинки по типам беспилотных систем</p>
+        <div class="hbars" id="ov-cats"></div>
+      </article>
+      <article class="panel">
+        <header class="panel-h"><h2>Откуда узнали</h2></header>
+        <p class="panel-sub">Не только СМИ: форумы, соцсети, наука</p>
+        <div class="hbars" id="ov-src"></div>
+      </article>
+    </div>
+
+    <div class="grid2">
+      <article class="panel">
+        <header class="panel-h"><h2>Регион × сегмент</h2></header>
+        <p class="panel-sub">Где и в чём больше всего новинок</p>
+        <div class="scroll-x" id="ov-heat"></div>
+      </article>
+      <article class="panel">
+        <header class="panel-h"><h2>Пришло в Россию</h2><a class="more" href="#ru">Все →</a></header>
+        <p class="panel-sub">Ввезли или запустили в РФ</p>
+        <div class="rows" id="ov-ru"></div>
+      </article>
+    </div>
+
+    <article class="panel">
+      <header class="panel-h"><h2>Динамика по неделям</h2></header>
+      <p class="panel-sub" id="trend-sub">Число находок по регионам</p>
+      <div class="chart" id="trend-chart"></div>
+    </article>
+  </section>
+
+  <section class="view" data-view="gap" id="gap" hidden>
+    <div class="view-h">
+      <h1>Возможности</h1>
+      <p class="lede">Зарубежные новинки, аналогов которых в России поиск не нашёл. Сгруппированы по сегментам, внутри — по важности.</p>
+    </div>
+    <div id="gap-groups"></div>
+  </section>
+
+  <section class="view" data-view="wild" id="wild" hidden>
+    <div class="view-h">
+      <h1>Безумные идеи</h1>
+      <p class="lede">Самое необычное за неделю из СМИ, форумов, соцсетей и научных публикаций.</p>
+    </div>
+    <div class="cards" id="wild-cards"></div>
+  </section>
+
+  <section class="view" data-view="ru" id="ru" hidden>
+    <div class="view-h">
+      <h1>Пришло в Россию</h1>
+      <p class="lede">Зарубежные технологии, которые ввезли или запустили в РФ, и российские запуски похожих решений.</p>
+    </div>
+    <div class="timeline" id="ru-timeline"></div>
+  </section>
+
+  <section class="view" data-view="all" id="all" hidden>
+    <div class="view-h">
+      <h1>Все находки</h1>
+      <p class="lede" id="feed-count"></p>
+    </div>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Регион" id="region-chips">
+        <button type="button" data-region="" aria-pressed="true">Все</button>
+        <button type="button" data-region="cn" aria-pressed="false">Китай</button>
+        <button type="button" data-region="me" aria-pressed="false">Ближний Восток</button>
+        <button type="button" data-region="world" aria-pressed="false">Мир</button>
+        <button type="button" data-region="ru" aria-pressed="false">Россия</button>
+      </div>
+      <div class="toolbar-row">
+        <select id="f-cat" aria-label="Сегмент">
+          <option value="">Все сегменты</option>
+          <option value="air">Воздушные</option>
+          <option value="ground">Наземные</option>
+          <option value="rail">Рельсовые</option>
+          <option value="marine">Морские и подводные</option>
+          <option value="medical">Медицинские</option>
+          <option value="space">Космические</option>
+          <option value="industrial">Промышленные и сервисные</option>
+          <option value="defense">Оборонные</option>
+        </select>
+        <select id="f-ru" aria-label="Есть ли в РФ">
+          <option value="">В РФ: любой статус</option>
+          <option value="нет">В РФ нет</option>
+          <option value="аналог">Есть аналог</option>
+          <option value="есть">Уже в РФ</option>
+          <option value="неясно">Неясно</option>
+        </select>
+        <select id="f-src" aria-label="Источник">
+          <option value="">Все источники</option>
+          <option value="news">СМИ</option>
+          <option value="forum">Форумы</option>
+          <option value="social">Соцсети и видео</option>
+          <option value="crowdfunding">Краудфандинг</option>
+          <option value="research">Наука и патенты</option>
+        </select>
+        <label class="check"><input type="checkbox" id="f-wild"> Только безумные</label>
+        <input type="search" id="f-q" class="search" placeholder="Поиск: компания, страна, технология" aria-label="Поиск">
+      </div>
+    </div>
+    <div class="rows table" id="feed-list"></div>
+  </section>
+
+  <footer class="foot">
+    Находки собираются автоматически каждый понедельник: Claude ищет по СМИ, форумам, соцсетям, краудфандингу и научным публикациям. «В РФ нет» значит, что поиск ничего не нашёл, а не что аналогов точно нет. Пересказы сделаны ИИ, важное проверяйте по ссылке на источник.
+  </footer>
+</main>
+
+<div class="drawer-bg" id="drawer-bg" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Подробности находки" hidden>
+  <button type="button" class="drawer-x" id="drawer-x" aria-label="Закрыть">×</button>
+  <div id="drawer-body"></div>
+</aside>
+<div class="tip" id="tip" hidden></div>
+<script src="assets/app.js?v=5"></script>
+</body>
+</html>
