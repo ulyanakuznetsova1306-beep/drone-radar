@@ -38,6 +38,7 @@
 - **Новые игроки:** если нашлась компания, которой нет в списке, добавить её в `companies` с `"watch": "known"`.
 - **Поля новости:** `id, date, date_approx, region, country, company, focus (finishing|facade|layout|drilling|masonry|rebar|printing3d|inspection|humanoid|other), event (product|deployment|funding|partnership|regulation|research|export|other), title_ru, summary_ru, why_ru (одно предложение: почему важно для подрядчика по роботизированной отделке), importance, source_type, source_name, url, ru_status, ru_note`
 - **Поля компании:** `name, name_local, country, region, focus, operations_ru, products_ru, model (contractor|raas|sells|mixed|user|unknown), stage_ru, note_ru, url, watch`
+- **Для таблицы сравнения** (только у компаний с `focus: finishing`, если данные есть): `speed_ru` — заявленная скорость с единицей и операцией, например «221–237 м²/ч, напыление краски»; `ru_presence_ru` — одно предложение о присутствии в России. Нет данных — поле не заполнять.
 - **`insights` — «Куда движется рынок».** Переписывать в первое обновление каждого месяца по новостям за прошедший месяц: 4–6 выводов, у каждого `title_ru, text_ru, so_what_ru` (что это значит для «Робофрейма») и `refs` (id новостей-оснований). Обновить `insights_period_ru`. В остальные недели не трогать, если не случилось ничего крупного.
 
 ## Правила качества

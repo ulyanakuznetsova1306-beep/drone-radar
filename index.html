@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=12">
+<link rel="stylesheet" href="assets/style.css?v=15">
 </head>
 <body>
 <header class="appbar">
@@ -34,6 +34,11 @@
 <main class="wrap">
 
   <section class="view" data-view="overview" id="overview">
+    <article class="panel">
+      <header class="panel-h"><h2>Главное за минуту</h2><span class="panel-tag" id="top-new"></span></header>
+      <div class="top3" id="top3"></div>
+    </article>
+
     <div class="hero">
       <div class="hero-text">
         <h1><span class="big" id="hero-num">—</span> <span id="hero-title">новинок, которых в России пока нет</span></h1>
@@ -115,6 +120,12 @@
       <header class="panel-h"><h2>Куда движется рынок</h2><span class="panel-tag" id="build-ins-tag"></span></header>
       <p class="panel-sub">Выводы из новостей за период и что они значат для нас</p>
       <div class="insights" id="build-insights"></div>
+    </article>
+
+    <article class="panel">
+      <header class="panel-h"><h2>Сравнение отделочных роботов</h2><span class="panel-tag" id="build-cmp-n"></span></header>
+      <p class="panel-sub">Скорость указана по заявлениям производителей и продавцов, независимо не проверялась. Пустая ячейка — данных нет.</p>
+      <div class="scroll-x" id="build-compare"></div>
     </article>
 
     <div class="toolbar">
@@ -236,6 +247,6 @@
   <div id="drawer-body"></div>
 </aside>
 <div class="tip" id="tip" hidden></div>
-<script src="assets/app.js?v=12"></script>
+<script src="assets/app.js?v=15"></script>
 </body>
 </html>

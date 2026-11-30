@@ -118,7 +118,7 @@ h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0; }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 22px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.panel-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.panel-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .panel-sub { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 .panel-tag { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .more { font-size: 13px; font-weight: 600; color: var(--brand); text-decoration: none; white-space: nowrap; }
@@ -253,6 +253,28 @@ select:hover, .search:hover { border-color: var(--brand); }
 .d-why b { display: block; margin-bottom: 4px; color: var(--opp); }
 .drawer h3 { margin: 0 0 6px; font-size: 15px; }
 
+/* Главное за минуту, пометка «новое», сравнение, ссылка */
+.top3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.top3-i { display: flex; flex-direction: column; gap: 8px; text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--surface-2); border: 1px solid var(--line-2); border-radius: var(--r); padding: 14px 16px; min-width: 0; transition: border-color .2s var(--ease), transform .2s var(--ease); }
+.top3-i:hover { border-color: var(--brand); transform: translateY(-2px); }
+.top3-i h3 { margin: 0; font-size: 16px; line-height: 1.3; font-weight: 700; }
+.top3-i p { margin: 0; font-size: 13px; color: var(--ink-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.top3-m { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.tag-new { display: inline-block; font-size: 11px; font-weight: 700; color: var(--brand-ink); background: var(--wild); border-radius: 2px; padding: 0 5px; margin-right: 6px; line-height: 1.5; }
+.cmp { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 760px; }
+.cmp th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+.cmp td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+.cmp tbody tr { cursor: pointer; transition: background-color .18s var(--ease); }
+.cmp tbody tr:hover, .cmp tbody tr:focus-visible { background: var(--surface-2); outline: none; }
+.cmp tbody tr:hover .cmp-n { color: var(--brand); }
+.cmp-n { font-weight: 700; color: var(--ink); display: block; }
+.cmp-c { font-size: 12px; color: var(--muted); }
+.cmp .speed { color: var(--ink); font-weight: 600; }
+.cmp .none { color: var(--muted); }
+.d-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn.ghost { background: none; color: var(--brand); border: 1px solid var(--brand); font: inherit; font-weight: 700; cursor: pointer; }
+.btn.ghost:hover { background: rgba(34, 227, 255, .1); }
+
 /* Drawer */
 .drawer-bg { position: fixed; inset: 0; background: rgba(4, 2, 14, .72); z-index: 30; }
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100%); background: var(--surface); border-left: 1px solid var(--line-2); z-index: 31; box-shadow: -24px 0 60px -10px rgba(0, 0, 0, .7); overflow-y: auto; padding: calc(28px + env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) 28px; }
@@ -292,6 +314,7 @@ select:hover, .search:hover { border-color: var(--brand); }
   .tabs { order: 3; flex-basis: 100%; margin: 6px -6px 0; }
   .tabs a { padding: 9px 11px; }
   .grid3, .grid2 { grid-template-columns: 1fr; }
+  .top3 { grid-template-columns: 1fr; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-text { padding: 22px; }
   .panel { padding: 18px; }
