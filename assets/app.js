@@ -130,9 +130,16 @@
     var svg = s('svg', { viewBox: '-70 -20 ' + (S + 140) + ' ' + (S + 40), role: 'img', 'aria-label': 'Радар новинок по регионам: ' + foreign.length + ' точек' });
     var defs = s('defs', {});
     var grad = s('linearGradient', { id: 'sw', x1: '0', y1: '0', x2: '1', y2: '0' });
-    grad.append(s('stop', { offset: '0', 'stop-color': '#5fd0ff', 'stop-opacity': '0' }), s('stop', { offset: '1', 'stop-color': '#5fd0ff', 'stop-opacity': '.28' }));
+    grad.append(s('stop', { offset: '0', 'stop-color': '#22e3ff', 'stop-opacity': '0' }), s('stop', { offset: '1', 'stop-color': '#22e3ff', 'stop-opacity': '.34' }));
     defs.append(grad); svg.append(defs);
-    [0.33, 0.62, 0.9, 1].forEach(function (f) { svg.append(s('circle', { class: 'ring', cx: C, cy: C, r: R * f })); });
+    [0.33, 0.62, 0.9, 1].forEach(function (f) { svg.append(s('circle', { class: f === 1 ? 'ring outer' : 'ring', cx: C, cy: C, r: R * f })); });
+    for (var d = 0; d < 360; d += 5) {
+      var ta = d * Math.PI / 180, big = d % 30 === 0, r1 = R + 2, r2 = R + (big ? 9 : 5);
+      svg.append(s('line', { class: 'tick', x1: C + r1 * Math.cos(ta), y1: C + r1 * Math.sin(ta), x2: C + r2 * Math.cos(ta), y2: C + r2 * Math.sin(ta), 'stroke-width': big ? 1.4 : 0.8 }));
+    }
+    [[0.33, 'КРУПНЫЕ'], [0.62, 'ЗАМЕТНЫЕ'], [0.9, 'ФОНОВЫЕ']].forEach(function (rl) {
+      var t = s('text', { class: 'rlbl', x: C + 4, y: C - R * rl[0] + 10 }); t.textContent = rl[1]; svg.append(t);
+    });
     var sweep = s('g', { class: 'sweep' });
     var a0 = -Math.PI / 2, a1 = a0 + Math.PI / 5;
     sweep.append(s('path', { d: 'M' + C + ' ' + C + ' L' + (C + R * Math.cos(a0)) + ' ' + (C + R * Math.sin(a0)) + ' A' + R + ' ' + R + ' 0 0 1 ' + (C + R * Math.cos(a1)) + ' ' + (C + R * Math.sin(a1)) + ' Z', fill: 'url(#sw)' }));
@@ -156,7 +163,8 @@
       var rr = R * (band[0] + h2 * (band[1] - band[0]));
       var cx = C + rr * Math.cos(ang), cy = C + rr * Math.sin(ang);
       if (r.wild) svg.append(s('circle', { cx: cx, cy: cy, r: 10, fill: 'none', stroke: colors[r.ru_status] || colors['неясно'], 'stroke-opacity': '.5' }));
-      var p = s('circle', { class: 'pt', cx: cx, cy: cy, r: imp(r) === 3 ? 6.5 : 5, fill: colors[r.ru_status] || colors['неясно'], tabindex: '0', role: 'button', 'aria-label': r.title_ru });
+      var pc = colors[r.ru_status] || colors['неясно'];
+      var p = s('circle', { class: 'pt', cx: cx, cy: cy, r: imp(r) === 3 ? 6.5 : 5, fill: pc, style: 'color:' + pc, tabindex: '0', role: 'button', 'aria-label': r.title_ru });
       p.addEventListener('pointerenter', function (ev) { showTip(ev, r); });
       p.addEventListener('pointermove', function (ev) { moveTip(ev); });
       p.addEventListener('pointerleave', function () { tip.hidden = true; });
@@ -164,7 +172,7 @@
       p.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openDrawer(r); } });
       svg.append(p);
     });
-    svg.append(s('circle', { cx: C, cy: C, r: 3, fill: '#5fd0ff' }));
+    svg.append(s('circle', { cx: C, cy: C, r: 3, fill: '#22e3ff' }));
     box.append(svg);
   }
 
@@ -262,8 +270,8 @@
       FOREIGN.forEach(function (rg) {
         var n = m[rg + c], td = tr.insertCell(), pct = n ? Math.round(14 + 72 * n / max) : 0;
         td.textContent = n ? String(n) : '·';
-        td.style.background = n ? 'color-mix(in srgb, var(--brand) ' + pct + '%, transparent)' : 'var(--surface-2)';
-        td.style.color = pct > 50 ? '#fff' : n ? 'var(--ink)' : 'var(--muted)';
+        td.style.background = n ? 'color-mix(in srgb, var(--heat) ' + pct + '%, transparent)' : 'var(--surface-2)';
+        td.style.color = n ? '#fff' : 'var(--muted)';
         td.title = REGION[rg] + ', ' + CAT[c].toLowerCase() + ': ' + n;
       });
     });
@@ -519,8 +527,8 @@
       regs.forEach(function (rg) {
         var n = m[rg + c], td = tr.insertCell(), pct = n ? Math.round(14 + 72 * n / max) : 0;
         td.textContent = n ? String(n) : '·';
-        td.style.background = n ? 'color-mix(in srgb, var(--brand) ' + pct + '%, transparent)' : 'var(--surface-2)';
-        td.style.color = pct > 50 ? '#fff' : n ? 'var(--ink)' : 'var(--muted)';
+        td.style.background = n ? 'color-mix(in srgb, var(--heat) ' + pct + '%, transparent)' : 'var(--surface-2)';
+        td.style.color = n ? '#fff' : 'var(--muted)';
         td.title = BREG[rg] + ', ' + FOCUS[c].toLowerCase() + ': ' + n;
       });
     });

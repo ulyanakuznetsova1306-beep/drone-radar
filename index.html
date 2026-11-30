@@ -2,13 +2,15 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#160d3a">
+<meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Беспилотный радар</title>
 <meta name="description" content="Еженедельная разведка новинок беспилотных систем в Китае, на Ближнем Востоке и в мире — и есть ли они уже в России.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Tektur:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=10">
 </head>
 <body>
 <header class="appbar">
@@ -34,9 +36,9 @@
   <section class="view" data-view="overview" id="overview">
     <div class="hero">
       <div class="hero-text">
-        <div class="eyebrow" id="week-label">Еженедельная разведка</div>
         <h1><span class="big" id="hero-num">—</span> <span id="hero-title">новинок, которых в России пока нет</span></h1>
         <p class="lede" id="lede">Загружаем свежую сводку…</p>
+        <p class="period" id="week-label">Еженедельная разведка</p>
         <div class="kpis" id="kpis"></div>
       </div>
       <figure class="radar-card">
@@ -103,9 +105,9 @@
 
   <section class="view" data-view="build" id="build" hidden>
     <div class="view-h">
-      <div class="eyebrow" id="build-period">Наша ниша</div>
       <h1>Строительные роботы</h1>
       <p class="lede" id="build-lede">Отдельное наблюдение за рынком, на котором работает компания: роботы для отделки и других работ на стройплощадке.</p>
+      <p class="period" id="build-period">Наша ниша</p>
       <div class="kpis kpis-6" id="build-kpis"></div>
     </div>
 
@@ -234,6 +236,6 @@
   <div id="drawer-body"></div>
 </aside>
 <div class="tip" id="tip" hidden></div>
-<script src="assets/app.js?v=8"></script>
+<script src="assets/app.js?v=10"></script>
 </body>
 </html>
