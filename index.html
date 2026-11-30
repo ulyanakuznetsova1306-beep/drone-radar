@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<link rel="stylesheet" href="assets/style.css?v=7">
 </head>
 <body>
 <header class="appbar">
@@ -19,6 +19,7 @@
     </a>
     <nav class="tabs" aria-label="Разделы">
       <a href="#overview" data-view="overview">Обзор</a>
+      <a href="#build" data-view="build">Стройроботы <span class="badge" id="nav-build"></span></a>
       <a href="#gap" data-view="gap">Возможности <span class="badge" id="nav-gap"></span></a>
       <a href="#wild" data-view="wild">Безумные идеи <span class="badge" id="nav-wild"></span></a>
       <a href="#ru" data-view="ru">Пришло в РФ <span class="badge" id="nav-ru"></span></a>
@@ -98,6 +99,56 @@
       <p class="panel-sub" id="trend-sub">Число находок по регионам</p>
       <div class="chart" id="trend-chart"></div>
     </article>
+  </section>
+
+  <section class="view" data-view="build" id="build" hidden>
+    <div class="view-h">
+      <div class="eyebrow" id="build-period">Наша ниша</div>
+      <h1>Строительные роботы</h1>
+      <p class="lede" id="build-lede">Отдельное наблюдение за рынком, на котором работает компания: роботы для отделки и других работ на стройплощадке.</p>
+      <div class="kpis kpis-6" id="build-kpis"></div>
+    </div>
+
+    <article class="panel">
+      <header class="panel-h"><h2>Куда движется рынок</h2><span class="panel-tag" id="build-ins-tag"></span></header>
+      <p class="panel-sub">Выводы из новостей за период и что они значат для нас</p>
+      <div class="insights" id="build-insights"></div>
+    </article>
+
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Регион" id="build-regions"></div>
+      <div class="toolbar-row">
+        <select id="bf-focus" aria-label="Вид работ"><option value="">Все виды работ</option></select>
+        <select id="bf-event" aria-label="Событие"><option value="">Все события</option></select>
+        <input type="search" id="bf-q" class="search" placeholder="Поиск: компания, робот, страна" aria-label="Поиск по строительным роботам">
+      </div>
+    </div>
+
+    <div class="grid2 build-cols">
+      <article class="panel">
+        <header class="panel-h"><h2>Новости</h2><span class="panel-tag" id="build-news-n"></span></header>
+        <p class="panel-sub">Продукты, выход на рынок, пилоты, сделки. Сначала свежие</p>
+        <div class="rows" id="build-news"></div>
+      </article>
+      <article class="panel">
+        <header class="panel-h"><h2>Компании под наблюдением</h2><span class="panel-tag" id="build-co-n"></span></header>
+        <p class="panel-sub">Кто есть на рынке и как зарабатывает</p>
+        <div id="build-companies"></div>
+      </article>
+    </div>
+
+    <div class="grid2">
+      <article class="panel">
+        <header class="panel-h"><h2>Регион × вид работ</h2></header>
+        <p class="panel-sub">Сколько новостей по каждой операции</p>
+        <div class="scroll-x" id="build-heat"></div>
+      </article>
+      <article class="panel">
+        <header class="panel-h"><h2>Как зарабатывают</h2></header>
+        <p class="panel-sub">Бизнес-модели компаний из списка</p>
+        <div class="hbars" id="build-models"></div>
+      </article>
+    </div>
   </section>
 
   <section class="view" data-view="gap" id="gap" hidden>
@@ -182,6 +233,6 @@
   <div id="drawer-body"></div>
 </aside>
 <div class="tip" id="tip" hidden></div>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/app.js?v=7"></script>
 </body>
 </html>

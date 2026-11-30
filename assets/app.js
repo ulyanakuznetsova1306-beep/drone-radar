@@ -14,7 +14,7 @@
   };
   var RU_ORDER = ['нет', 'аналог', 'есть', 'неясно'];
   var MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-  var VIEWS = ['overview', 'gap', 'wild', 'ru', 'all'];
+  var VIEWS = ['overview', 'build', 'gap', 'wild', 'ru', 'all'];
 
   // Простые иконки сегментов (24×24, обводка)
   var ICON = {
@@ -46,13 +46,14 @@
 
   function load(url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(url + ': ' + r.status); return r.json(); }); }
 
-  Promise.all([load('data/news.json'), load('data/history.json').catch(function () { return []; })])
+  Promise.all([load('data/news.json'), load('data/history.json').catch(function () { return []; }), load('data/construction.json').catch(function () { return null; })])
     .then(function (res) {
       var doc = res[0];
       state.items = Array.isArray(doc) ? doc : (doc.items || []);
       state.items.forEach(function (r, i) { if (!r.id) r.id = 'i' + i; state.byId[r.id] = r; });
       state.history = res[1] || [];
       renderAll(doc);
+      try { renderBuild(res[2]); } catch (e) { if (window.console) console.error(e); }
       route();
     })
     .catch(function () { $('lede').textContent = 'Не удалось загрузить данные. Обновите страницу через минуту.'; });
@@ -378,6 +379,191 @@
     $('f-src').addEventListener('change', function (e) { state.f.src = e.target.value; renderFeed(); });
     $('f-wild').addEventListener('change', function (e) { state.f.wild = e.target.checked; renderFeed(); });
     $('f-q').addEventListener('input', debounce(function (e) { state.f.q = e.target.value; renderFeed(); }, 120));
+  }
+
+
+  /* ---------- Строительные роботы ---------- */
+  var BREG = { cn: 'Китай', me: 'Ближний Восток', ru: 'Россия', eu: 'Европа', us: 'США', world: 'Другие страны' };
+  var BREG_ORDER = ['cn', 'me', 'ru', 'eu', 'us', 'world'];
+  var BREG_COLOR = { cn: 'var(--cn)', me: 'var(--me)', ru: 'var(--ru)', eu: 'var(--eu)', us: 'var(--us)', world: 'var(--unk)' };
+  var FOCUS = { finishing: 'Отделка', facade: 'Фасады', layout: 'Разметка', drilling: 'Сверление', masonry: 'Кладка', rebar: 'Арматура', printing3d: '3D-печать зданий', inspection: 'Контроль стройки', humanoid: 'Гуманоиды', other: 'Другое' };
+  var BEV = { product: 'Новый продукт', deployment: 'Внедрение', funding: 'Инвестиции', partnership: 'Партнёрство', regulation: 'Регулирование', research: 'Исследование', export: 'Выход на рынок', other: 'Событие' };
+  var MODEL = { contractor: 'Сам выполняет работы', raas: 'Робот как услуга', sells: 'Продаёт роботов', mixed: 'Смешанная модель', user: 'Застройщик, применяет у себя', unknown: 'Модель неясна' };
+  var WATCH = { contact: 'На связи', known: 'Игроки рынка' };
+  var BSRC = { news: 'СМИ', forum: 'Форумы', social: 'Соцсети и видео', research: 'Наука и патенты', telegram: 'Telegram' };
+  var BICON = {
+    finishing: '<rect x="4" y="4" width="13" height="6" rx="2"/><path d="M17 7h3v5h-8v3"/><rect x="10.5" y="15" width="3" height="6" rx="1"/>',
+    other: ICON.industrial
+  };
+  function bicon(f) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (BICON[f] || BICON.other) + '</svg>'; }
+  var build = { news: [], companies: [], byId: {}, f: { region: '', focus: '', event: '', q: '' } };
+
+  function renderBuild(doc) {
+    if (!doc) { $('build-lede').textContent = 'Данные по строительным роботам пока не загружены.'; return; }
+    build.news = (doc.news || []).slice(); build.companies = (doc.companies || []).slice();
+    build.news.forEach(function (r, i) { if (!r.id) r.id = 'b' + i; build.byId[r.id] = r; });
+    $('nav-build').textContent = build.news.length;
+    var dates = build.news.map(function (r) { return r.date; }).filter(Boolean).sort();
+    if (dates.length) $('build-period').textContent = 'Наша ниша · ' + ruDate(dates[0]) + ' — ' + ruDate(dates[dates.length - 1]);
+    var fin = build.news.filter(function (r) { return r.focus === 'finishing'; }).length;
+    var lede = $('build-lede'); lede.textContent = '';
+    lede.append('За период найдено ', b(build.news.length + ' ' + plural(build.news.length, 'новость', 'новости', 'новостей')), ', из них ', b(String(fin)), ' про отделку: окраску, шпаклевание, шлифование. Под наблюдением ', b(build.companies.length + ' ' + plural(build.companies.length, 'компания', 'компании', 'компаний')), '.');
+
+    var kp = $('build-kpis'); kp.textContent = '';
+    BREG_ORDER.forEach(function (k) {
+      var n = build.news.filter(function (r) { return r.region === k; }).length, c = build.companies.filter(function (r) { return r.region === k; }).length;
+      if (!n && !c) return;
+      var a = el('div', 'kpi'); var l = el('span', 'l'); var i = el('i'); i.style.background = BREG_COLOR[k]; l.append(i, BREG[k]);
+      a.append(el('span', 'v', String(n)), l, el('span', 'd', c + ' ' + plural(c, 'компания', 'компании', 'компаний')));
+      kp.append(a);
+    });
+
+    var ins = $('build-insights'); ins.textContent = '';
+    (doc.insights || []).forEach(function (x) {
+      var c = el('div', 'ins'); c.append(el('h3', null, x.title_ru || ''), el('p', null, x.text_ru || ''));
+      if (x.so_what_ru) { var so = el('p', 'so'); so.append(b('Что это значит для нас'), x.so_what_ru); c.append(so); }
+      var refs = el('div', 'ins-refs');
+      (x.refs || []).forEach(function (id) { var r = build.byId[id]; if (!r) return; var bt = el('button', null, r.title_ru || r.company); bt.type = 'button'; bt.title = r.title_ru || ''; bt.addEventListener('click', function () { openBuildNews(r); }); refs.append(bt); });
+      if (refs.childNodes.length) c.append(refs);
+      ins.append(c);
+    });
+    if (!(doc.insights || []).length) ins.append(el('p', 'empty', 'Выводы появятся после первого обновления.'));
+    $('build-ins-tag').textContent = doc.insights_period_ru || '';
+
+    var chips = $('build-regions'); chips.textContent = '';
+    [''].concat(BREG_ORDER.filter(function (k) { return build.news.some(function (r) { return r.region === k; }) || build.companies.some(function (r) { return r.region === k; }); })).forEach(function (k) {
+      var bt = el('button', null, k ? BREG[k] : 'Все'); bt.type = 'button'; bt.setAttribute('aria-pressed', String(k === ''));
+      bt.addEventListener('click', function () { build.f.region = k; chips.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === bt)); }); renderBuildLists(); });
+      chips.append(bt);
+    });
+    fillSelect($('bf-focus'), FOCUS, function (k) { return build.news.some(function (r) { return r.focus === k; }) || build.companies.some(function (r) { return r.focus === k; }); });
+    fillSelect($('bf-event'), BEV, function (k) { return build.news.some(function (r) { return r.event === k; }); });
+    $('bf-focus').addEventListener('change', function (e) { build.f.focus = e.target.value; renderBuildLists(); });
+    $('bf-event').addEventListener('change', function (e) { build.f.event = e.target.value; renderBuildLists(); });
+    $('bf-q').addEventListener('input', debounce(function (e) { build.f.q = e.target.value; renderBuildLists(); }, 120));
+
+    renderBuildHeat();
+    var order = ['contractor', 'raas', 'mixed', 'sells', 'user', 'unknown'];
+    renderHBars($('build-models'), order.map(function (k) { return { label: MODEL[k], n: build.companies.filter(function (r) { return (r.model || 'unknown') === k; }).length }; }).filter(function (r) { return r.n; }), 'var(--brand)');
+    renderBuildLists();
+  }
+
+  function fillSelect(sel, dict, has) { Object.keys(dict).forEach(function (k) { if (!has(k)) return; var o = el('option', null, dict[k]); o.value = k; sel.append(o); }); }
+
+  function buildMatch(r, isCo) {
+    var f = build.f, q = f.q.trim().toLowerCase();
+    if (f.region && r.region !== f.region) return false;
+    if (f.focus && r.focus !== f.focus) return false;
+    if (!isCo && f.event && r.event !== f.event) return false;
+    if (q && [r.title_ru, r.summary_ru, r.company, r.name, r.name_local, r.country, r.products_ru, r.operations_ru, r.note_ru, r.why_ru].join(' ').toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  }
+
+  function renderBuildLists() {
+    var news = build.news.filter(function (r) { return buildMatch(r, false); }).sort(byDateDesc);
+    var box = $('build-news'); box.textContent = '';
+    $('build-news-n').textContent = news.length === build.news.length ? String(news.length) : news.length + ' из ' + build.news.length;
+    if (!news.length) box.append(el('p', 'empty', 'Под эти фильтры новостей нет.'));
+    news.forEach(function (r) {
+      var btn = el('button', 'row'); btn.type = 'button';
+      var ic = el('span', 'ico' + (r.focus === 'finishing' ? ' ours' : '')); ic.innerHTML = bicon(r.focus);
+      var mid = el('span'); mid.style.minWidth = '0'; mid.style.display = 'flex'; mid.style.flexDirection = 'column';
+      mid.append(el('span', 'row-t', r.title_ru || ''), el('span', 'row-m', [ruDate(r.date), r.country || BREG[r.region], r.company, FOCUS[r.focus]].filter(Boolean).join(' · ')));
+      btn.append(ic, mid, el('span', 'pill ' + (imp(r) === 3 ? 'opp' : 'ev'), BEV[r.event] || 'Событие'));
+      btn.addEventListener('click', function () { openBuildNews(r); });
+      box.append(btn);
+    });
+
+    var cos = build.companies.filter(function (r) { return buildMatch(r, true); });
+    var cb = $('build-companies'); cb.textContent = '';
+    $('build-co-n').textContent = cos.length === build.companies.length ? String(cos.length) : cos.length + ' из ' + build.companies.length;
+    var contacts = cos.filter(function (r) { return r.watch === 'contact'; });
+    var g0 = el('div', 'co-group'); var h0 = el('div', 'co-h'); var d0 = el('i'); d0.style.background = 'var(--opp)'; h0.append(d0, WATCH.contact, el('span', 'n', String(contacts.length)));
+    g0.append(h0);
+    if (contacts.length) { var l0 = el('div', 'rows'); contacts.forEach(function (r) { l0.append(coRow(r)); }); g0.append(l0); }
+    else if (!build.f.region && !build.f.focus && !build.f.q) g0.append(el('p', 'co-empty', 'Здесь будут компании, с которыми вы уже работаете или ведёте переговоры. Список пока не передан.'));
+    if (contacts.length || (!build.f.region && !build.f.focus && !build.f.q)) cb.append(g0);
+    BREG_ORDER.forEach(function (k) {
+      var rows = cos.filter(function (r) { return r.watch !== 'contact' && r.region === k; });
+      if (!rows.length) return;
+      rows.sort(function (a, c) { return (a.focus === 'finishing' ? 0 : 1) - (c.focus === 'finishing' ? 0 : 1) || String(a.name).localeCompare(String(c.name)); });
+      var g = el('div', 'co-group'); var h = el('div', 'co-h'); var d = el('i'); d.style.background = BREG_COLOR[k]; h.append(d, BREG[k], el('span', 'n', String(rows.length)));
+      var list = el('div', 'rows'); rows.forEach(function (r) { list.append(coRow(r)); });
+      g.append(h, list); cb.append(g);
+    });
+    if (!cos.length) cb.append(el('p', 'empty', 'Под эти фильтры компаний нет.'));
+  }
+
+  function coRow(r) {
+    var btn = el('button', 'row co'); btn.type = 'button';
+    var mid = el('span'); mid.style.minWidth = '0'; mid.style.display = 'flex'; mid.style.flexDirection = 'column';
+    mid.append(el('span', 'row-t', r.name || ''), el('span', 'row-m', [r.country, FOCUS[r.focus], r.operations_ru].filter(Boolean).join(' · ')));
+    var m = r.model || 'unknown';
+    btn.append(mid, el('span', 'pill ' + (m === 'contractor' || m === 'raas' ? 'opp' : 'ev'), MODEL[m] || MODEL.unknown));
+    btn.addEventListener('click', function () { openBuildCompany(r); });
+    return btn;
+  }
+
+  function renderBuildHeat() {
+    var box = $('build-heat'); box.textContent = '';
+    var regs = BREG_ORDER.filter(function (k) { return build.news.some(function (r) { return r.region === k; }); });
+    var foc = Object.keys(FOCUS).filter(function (k) { return build.news.some(function (r) { return r.focus === k; }); });
+    if (!regs.length) { box.append(el('p', 'empty', 'Данных пока нет.')); return; }
+    var max = 1, m = {};
+    regs.forEach(function (rg) { foc.forEach(function (c) { var n = build.news.filter(function (r) { return r.region === rg && r.focus === c; }).length; m[rg + c] = n; if (n > max) max = n; }); });
+    var t = el('table', 'heat'); var hr = t.createTHead().insertRow(); hr.append(el('th'));
+    regs.forEach(function (rg) { hr.append(el('th', null, BREG[rg])); });
+    var tb = t.createTBody();
+    foc.forEach(function (c) {
+      var tr = tb.insertRow(); tr.append(el('th', null, FOCUS[c]));
+      regs.forEach(function (rg) {
+        var n = m[rg + c], td = tr.insertCell(), pct = n ? Math.round(14 + 72 * n / max) : 0;
+        td.textContent = n ? String(n) : '·';
+        td.style.background = n ? 'color-mix(in srgb, var(--brand) ' + pct + '%, transparent)' : 'var(--surface-2)';
+        td.style.color = pct > 50 ? '#fff' : n ? 'var(--ink)' : 'var(--muted)';
+        td.title = BREG[rg] + ', ' + FOCUS[c].toLowerCase() + ': ' + n;
+      });
+    });
+    box.append(t);
+  }
+
+  function showDrawer(fill) {
+    lastFocus = document.activeElement;
+    var body = $('drawer-body'); body.textContent = ''; fill(body);
+    $('drawer').hidden = false; $('drawer-bg').hidden = false; document.body.style.overflow = 'hidden'; $('drawer-x').focus();
+  }
+  function srcBtn(body, u, text) { var url = safeUrl(u); if (!url) return; var a = el('a', 'btn', text); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; body.append(a); }
+  function grid(body, pairs) { var dl = el('dl', 'd-grid'); pairs.forEach(function (p) { if (!p[1]) return; dl.append(el('dt', null, p[0]), el('dd', null, p[1])); }); body.append(dl); }
+
+  function openBuildNews(r) {
+    showDrawer(function (body) {
+      var meta = el('div', 'd-meta'); var ic = el('span', 'ico' + (r.focus === 'finishing' ? ' ours' : '')); ic.innerHTML = bicon(r.focus);
+      meta.append(ic, el('span', null, [FOCUS[r.focus], r.country || BREG[r.region], ruDate(r.date) + (r.date_approx ? ' (примерно)' : '')].filter(Boolean).join(' · ')));
+      body.append(meta, el('h2', 'd-title', r.title_ru || ''), el('p', 'd-sum', r.summary_ru || ''));
+      if (r.why_ru) { var w = el('div', 'd-why'); w.append(b('Почему это важно для нас'), el('span', null, r.why_ru)); body.append(w); }
+      if (r.region !== 'ru' && (r.ru_note || r.ru_status)) {
+        var key = r.ru_status === 'уже в РФ' ? 'есть' : r.ru_status; var st = RU[key] || RU['неясно'];
+        var box = el('div', 'd-ru ' + st.cls); box.append(b(st.label), el('span', null, r.ru_note || '')); body.append(box);
+      }
+      grid(body, [['Компания', r.company], ['Событие', BEV[r.event]], ['Источник', (BSRC[r.source_type] ? BSRC[r.source_type] + ' · ' : '') + (r.source_name || '')], ['Важность', ['', 'фоновая', 'заметная', 'крупная'][imp(r)]]]);
+      srcBtn(body, r.url, 'Открыть источник ↗');
+    });
+  }
+  function openBuildCompany(r) {
+    showDrawer(function (body) {
+      var meta = el('div', 'd-meta'); var ic = el('span', 'ico' + (r.focus === 'finishing' ? ' ours' : '')); ic.innerHTML = bicon(r.focus);
+      meta.append(ic, el('span', null, [r.country || BREG[r.region], FOCUS[r.focus], WATCH[r.watch] || WATCH.known].filter(Boolean).join(' · ')));
+      body.append(meta, el('h2', 'd-title', r.name + (r.name_local ? ' · ' + r.name_local : '')), el('p', 'd-sum', r.note_ru || ''));
+      grid(body, [['Что делает робот', r.operations_ru], ['Продукты', r.products_ru], ['Как зарабатывает', MODEL[r.model || 'unknown']], ['Стадия', r.stage_ru]]);
+      var related = build.news.filter(function (n) { return n.company && r.name && (n.company.toLowerCase().indexOf(r.name.toLowerCase()) >= 0 || r.name.toLowerCase().indexOf(n.company.toLowerCase()) >= 0); }).sort(byDateDesc);
+      if (related.length) {
+        body.append(el('h3', null, 'Новости компании'));
+        var list = el('div', 'rows'); list.style.marginBottom = '22px';
+        related.forEach(function (n) { var bt = el('button', 'row co'); bt.type = 'button'; var mid = el('span'); mid.style.minWidth = '0'; mid.style.display = 'flex'; mid.style.flexDirection = 'column'; mid.append(el('span', 'row-t', n.title_ru || ''), el('span', 'row-m', ruDate(n.date))); bt.append(mid, el('span', 'pill ev', BEV[n.event] || '')); bt.addEventListener('click', function () { openBuildNews(n); }); list.append(bt); });
+        body.append(list);
+      }
+      srcBtn(body, r.url, 'Сайт или источник ↗');
+    });
   }
 
   /* ---------- Drawer ---------- */
