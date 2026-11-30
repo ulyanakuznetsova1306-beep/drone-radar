@@ -5,7 +5,7 @@
   var FOREIGN = ['cn', 'me', 'world'];
   var CAT = { air: 'Воздушные', ground: 'Наземные', rail: 'Рельсовые', marine: 'Морские и подводные', medical: 'Медицинские', space: 'Космические', industrial: 'Промышленные и сервисные', defense: 'Оборонные' };
   var EV = { launch: 'Запуск', funding: 'Инвестиции', contract: 'Контракт', regulation: 'Регулирование', tech: 'Технология', incident: 'Инцидент', import: 'Пришло в РФ' };
-  var SRC = { news: 'СМИ', forum: 'Форумы', social: 'Соцсети и видео', crowdfunding: 'Краудфандинг', research: 'Наука и патенты' };
+  var SRC = { news: 'СМИ', forum: 'Форумы', social: 'Соцсети и видео', crowdfunding: 'Краудфандинг', research: 'Наука и патенты', telegram: 'Telegram' };
   var RU = {
     'нет': { label: 'В РФ нет', cls: 'opp' },
     'аналог': { label: 'Есть аналог', cls: 'ana' },
