@@ -108,7 +108,10 @@
     var box = $('top3'); if (!box) return; box.textContent = '';
     var rank = function (a, c) { return (imp(c) - imp(a)) || ((c.focus === 'finishing') - (a.focus === 'finishing')) || (a.date < c.date ? 1 : a.date > c.date ? -1 : 0); };
     var usedCo = {}, top = [];
-    build.news.slice().sort(rank).forEach(function (r) { var co = String(r.company || '').split(/[\/;,]/)[0].trim(); if (top.length < 2 && !usedCo[co]) { usedCo[co] = 1; top.push({ r: r, kind: 'build' }); } });
+    var maxD = build.news.map(function (r) { return r.date || ''; }).sort().pop() || '';
+    var cut = maxD ? new Date(new Date(maxD).getTime() - 14 * 864e5).toISOString().slice(0, 10) : '';
+    var fresh = build.news.filter(function (r) { return r.date >= cut; });
+    fresh.slice().sort(rank).concat(build.news.slice().sort(rank)).forEach(function (r) { var co = String(r.company || '').split(/[\/;,]/)[0].trim(); if (top.length < 2 && !usedCo[co]) { usedCo[co] = 1; top.push({ r: r, kind: 'build' }); } });
     var radar = state.items.filter(isForeign).sort(function (a, c) { return (imp(c) - imp(a)) || ((c.ru_status === 'нет') - (a.ru_status === 'нет')) || (a.date < c.date ? 1 : -1); }).slice(0, 3 - top.length);
     radar.forEach(function (r) { top.push({ r: r, kind: 'radar' }); });
     top.forEach(function (t) {
