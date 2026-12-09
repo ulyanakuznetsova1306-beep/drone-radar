@@ -99,25 +99,37 @@ def build_message(prev_rev):
     new_r.sort(key=lambda n: (-int(n.get("importance", 1)), n.get("ru_status") != "нет", n.get("date", "")))
 
     e = html.escape
-    lines = ["<b>Радар обновлён · %s</b>" % ru_date(news.get("generated_at", "")), ""]
-    lines.append("Стройроботы: %d %s" % (len(new_b), plural(len(new_b), "новая новость", "новые новости", "новых новостей")))
-    lines.append("Беспилотные системы: %d %s" % (len(new_r), plural(len(new_r), "новая находка", "новые находки", "новых находок")))
+    PER = 3
 
-    def block(title, items, view, limit):
-        if not items:
-            return
-        lines.extend(["", "<b>%s</b>" % title])
-        for n in items[:limit]:
-            link = "%s#%s?i=%s" % (SITE, view, key_of(n))
-            where = n.get("country") or ""
-            lines.append('• <a href="%s">%s</a>%s' % (e(link, quote=True), e(n.get("title_ru", "")), (" — " + e(where)) if where else ""))
-            gist = brief(n.get("why_ru") if view == "build" else n.get("summary_ru"))
-            if gist:
-                lines.append("  <i>%s</i>" % e(gist))
+    def render(with_gist):
+        out = ["\U0001F4E1 <b>Радар обновлён · %s</b>" % ru_date(news.get("generated_at", ""))]
+        out.append("Новое за неделю: <b>%d</b> по стройроботам · <b>%d</b> по беспилотным системам" % (len(new_b), len(new_r)))
 
-    block("Главное по строительным роботам", new_b, "build", 4)
-    block("Главное по беспилотным системам", new_r, "all", 4)
-    lines.extend(["", '<a href="%s">Открыть радар</a>' % SITE])
+        def block(icon, title, items, view):
+            if not items:
+                return
+            out.extend(["", "", "%s <b>%s</b>" % (icon, title)])
+            for n in items[:PER]:
+                link = "%s#%s?i=%s" % (SITE, view, key_of(n))
+                meta = " · ".join(x for x in [n.get("country") or "", ru_date(n.get("date", ""))] if x)
+                out.extend(["", "<b>%s</b>" % e(n.get("title_ru", ""))])
+                gist = brief(n.get("why_ru") if view == "build" else n.get("summary_ru"))
+                if with_gist and gist:
+                    out.append("<blockquote>%s</blockquote>" % e(gist))
+                out.append('<i>%s</i> · <a href="%s">открыть →</a>' % (e(meta), e(link, quote=True)))
+            rest = len(items) - PER
+            if rest > 0:
+                out.extend(["", "<i>и ещё %d на сайте</i>" % rest])
+
+        block("\U0001F3D7", "СТРОЙРОБОТЫ", new_b, "build")
+        block("\U0001F681", "БЕСПИЛОТНЫЕ СИСТЕМЫ", new_r, "all")
+        out.extend(["", "", '\U0001F449 <a href="%s">Открыть весь радар</a>' % SITE])
+        return "\n".join(out)
+
+    text = render(True)
+    if len(text) > 3900:
+        text = render(False)
+    lines = [text]
     return "\n".join(lines), changed, len(new_b) + len(new_r)
 
 
