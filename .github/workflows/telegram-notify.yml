@@ -1,0 +1,40 @@
+name: Уведомление в Telegram
+
+# Срабатывает, когда на сайте меняются данные (после любого обновления: облачного, с Mac или ручного).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/news.json"
+      - "data/construction.json"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "send — сводка, test — проверочное сообщение, find-chat — показать id чатов"
+        type: choice
+        default: test
+        options: [test, find-chat, send]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telegram-notify
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Отправить
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID || secrets.TELEGRAM_CHAT_ID }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'send' }}
+          PREV_REV: ${{ github.event_name == 'push' && github.event.before || 'HEAD~1' }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+        run: python3 scripts/notify_telegram.py
