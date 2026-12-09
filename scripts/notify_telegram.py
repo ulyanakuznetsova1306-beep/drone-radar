@@ -71,6 +71,19 @@ def plural(n, a, b, c):
     return a if m10 == 1 and m100 != 11 else (b if 2 <= m10 <= 4 and not 10 <= m100 < 20 else c)
 
 
+def brief(text, limit=170):
+    """Короткое превью: первое предложение, не длиннее limit знаков."""
+    t = " ".join(str(text or "").split())
+    if not t:
+        return ""
+    cut = t.find(". ")
+    if 40 <= cut < limit:
+        t = t[: cut + 1]
+    if len(t) > limit:
+        t = t[:limit].rsplit(" ", 1)[0].rstrip(",;:—-") + "…"
+    return t
+
+
 def build_message(prev_rev):
     news, cons = load(None, "data/news.json"), load(None, "data/construction.json")
     p_news, p_cons = load(prev_rev, "data/news.json"), load(prev_rev, "data/construction.json")
@@ -98,6 +111,9 @@ def build_message(prev_rev):
             link = "%s#%s?i=%s" % (SITE, view, key_of(n))
             where = n.get("country") or ""
             lines.append('• <a href="%s">%s</a>%s' % (e(link, quote=True), e(n.get("title_ru", "")), (" — " + e(where)) if where else ""))
+            gist = brief(n.get("why_ru") if view == "build" else n.get("summary_ru"))
+            if gist:
+                lines.append("  <i>%s</i>" % e(gist))
 
     block("Главное по строительным роботам", new_b, "build", 4)
     block("Главное по беспилотным системам", new_r, "all", 4)
