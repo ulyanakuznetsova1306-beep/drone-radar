@@ -14,6 +14,10 @@ on:
         type: choice
         default: test
         options: [test, find-chat, send]
+      prev:
+        description: "С какой версией сравнивать (для send). По умолчанию — предыдущая"
+        type: string
+        default: "HEAD~1"
 
 permissions:
   contents: read
@@ -29,12 +33,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
       - name: Отправить
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID || secrets.TELEGRAM_CHAT_ID }}
           MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'send' }}
-          PREV_REV: ${{ github.event_name == 'push' && github.event.before || 'HEAD~1' }}
+          PREV_REV: ${{ github.event_name == 'push' && github.event.before || inputs.prev || 'HEAD~1' }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
         run: python3 scripts/notify_telegram.py
